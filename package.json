@@ -1,0 +1,40 @@
+{
+  "name": "traceflow-indexer",
+  "version": "0.1.1",
+  "private": false,
+  "type": "module",
+  "bin": {
+    "traceflow": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsup src/index.ts --format esm",
+    "dev": "tsx src/index.ts",
+    "postbuild": "node scripts/add-shebang.js",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "commander": "^11.1.0"
+  },
+  "devDependencies": {
+    "tsup": "^7.2.0",
+    "tsx": "^4.7.1",
+    "typescript": "^5.4.5"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "dist",
+    "templates",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "mantle",
+    "indexer",
+    "cli",
+    "web3",
+    "events"
+  ],
+  "license": "MIT"
+}

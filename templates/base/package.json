@@ -1,0 +1,20 @@
+{
+  "name": "traceflow-project",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently \"npm --prefix packages/indexer run dev\" \"npm --prefix packages/api run dev\"",
+    "start": "npm --prefix packages/indexer run start",
+    "migrate": "node scripts/migrate.js",
+    "postinstall": "npm --prefix packages/common install && npm --prefix packages/indexer install && npm --prefix packages/api install"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "pg": "^8.11.5"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0",
+    "tsx": "^4.7.1",
+    "typescript": "^5.4.5"
+  }
+}

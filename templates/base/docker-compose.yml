@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: traceflow
+      POSTGRES_PASSWORD: traceflow
+      POSTGRES_DB: traceflow
+    ports:
+      - "5432:5432"
+    volumes:
+      - traceflow_db:/var/lib/postgresql/data
+
+  indexer:
+    build: .
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgres://traceflow:traceflow@db:5432/traceflow
+      MANTLE_RPC_URL: ${MANTLE_RPC_URL}
+      START_BLOCK: ${START_BLOCK:-0}
+      CONFIRMATIONS: ${CONFIRMATIONS:-10}
+      INDEXER_POLL_MS: ${INDEXER_POLL_MS:-10000}
+      INDEXER_LOG_BATCH: ${INDEXER_LOG_BATCH:-2000}
+    command: ["npm", "--workspace", "packages/indexer", "run", "start"]
+
+  api:
+    build: .
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgres://traceflow:traceflow@db:5432/traceflow
+      PORT: 3000
+    ports:
+      - "3000:3000"
+    command: ["npm", "--workspace", "packages/api", "run", "start"]
+
+volumes:
+  traceflow_db:

@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TraceFlow Dashboard</title>
+    <link rel="icon" href="/icon.svg" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="bg-orb orb-one"></div>
+    <div class="bg-orb orb-two"></div>
+    <div class="bg-grid"></div>
+
+    <header class="hero">
+      <div>
+        <div class="eyebrow">
+          <img class="logo" src="/icon.svg" alt="TraceFlow icon" />
+          TraceFlow · Indexer in a Box
+        </div>
+        <h1>Prove your Mantle indexing is live, fast, and queryable.</h1>
+        <p class="lead">
+          Real-time health, contract coverage, and decoded event streams in one place.
+        </p>
+      </div>
+      <div class="hero-card">
+        <div class="hero-row">
+          <span class="label">Network</span>
+          <span id="network-name">Loading…</span>
+        </div>
+        <div class="hero-row">
+          <span class="label">Chain ID</span>
+          <span id="network-chain">—</span>
+        </div>
+        <div class="hero-row">
+          <span class="label">RPC</span>
+          <span id="network-rpc" class="mono">—</span>
+        </div>
+        <div class="hero-row">
+          <span class="label">Indexer</span>
+          <span id="indexer-status" class="status-pill">—</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Tracked Contracts</h2>
+          <span class="hint">Coverage, progress, and any errors per contract.</span>
+        </div>
+        <form id="add-contract-form" class="filters contract-form">
+          <input id="contract-name" type="text" placeholder="Contract name" />
+          <input id="contract-address" type="text" placeholder="0x contract address" />
+          <textarea id="contract-abi" placeholder="Paste ABI JSON array or full artifact with abi field"></textarea>
+          <button type="submit">Add contract</button>
+        </form>
+        <div id="contract-status" class="card muted">Add a contract to start indexing immediately.</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Address</th>
+                <th>ABI</th>
+                <th>Start</th>
+                <th>Last Indexed</th>
+                <th>Events</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="contracts-body">
+              <tr>
+                <td colspan="8">Loading contracts…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Events Explorer</h2>
+          <span class="hint">Filter and inspect decoded logs in real time.</span>
+        </div>
+        <form id="events-form" class="filters">
+          <input id="filter-contract" type="text" placeholder="Contract name or address" />
+          <input id="filter-event" type="text" placeholder="Event name" />
+          <input id="filter-from" type="number" placeholder="From block" />
+          <input id="filter-to" type="number" placeholder="To block" />
+          <input id="filter-tx" type="text" placeholder="Tx hash" />
+          <input id="filter-address" type="text" placeholder="Address" />
+          <button type="submit">Run query</button>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Block</th>
+                <th>Tx</th>
+                <th>Event</th>
+                <th>Key Args</th>
+                <th>Contract</th>
+              </tr>
+            </thead>
+            <tbody id="events-body">
+              <tr>
+                <td colspan="5">Submit a query to load events.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Runtime Settings</h2>
+          <span class="hint">Update indexing parameters on the fly. Database URL changes require restart.</span>
+        </div>
+        <form id="settings-form" class="filters settings-form">
+          <input id="setting-rpc-url" type="text" placeholder="RPC URL" />
+          <input id="setting-chain-id" type="number" placeholder="Chain ID" />
+          <input id="setting-start-block" type="text" placeholder="Start block (number or latest)" />
+          <input id="setting-confirmations" type="number" placeholder="Confirmations" />
+          <input id="setting-poll-interval" type="number" placeholder="Poll interval (ms)" />
+          <input id="setting-log-batch" type="number" placeholder="Log batch size" />
+          <input id="setting-database-url" type="text" placeholder="Database URL" />
+          <button type="submit">Save settings</button>
+        </form>
+        <div id="settings-status" class="card muted">Settings not loaded yet.</div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Sync Overview</h2>
+          <span class="hint">Live proof that TraceFlow is indexing reliably.</span>
+        </div>
+        <div class="grid overview">
+          <div class="stat">
+            <span class="label">Head Block</span>
+            <span id="head-block" class="value">—</span>
+          </div>
+          <div class="stat">
+            <span class="label">Last Indexed</span>
+            <span id="last-indexed" class="value">—</span>
+          </div>
+          <div class="stat">
+            <span class="label">Lag</span>
+            <span id="lag" class="value">—</span>
+          </div>
+          <div class="stat">
+            <span class="label">Confirmations</span>
+            <span id="confirmations" class="value">—</span>
+          </div>
+          <div class="stat">
+            <span class="label">Throughput</span>
+            <span id="throughput" class="value">—</span>
+          </div>
+          <div class="stat">
+            <span class="label">Last Poll</span>
+            <span id="last-poll" class="value">—</span>
+          </div>
+          <div class="stat">
+            <span class="label">Last Event</span>
+            <span id="last-event" class="value">—</span>
+          </div>
+          <div class="stat">
+            <span class="label">Target Block</span>
+            <span id="target-block" class="value">—</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel split">
+        <div>
+          <div class="panel-header">
+            <h2>Transaction Decoder</h2>
+            <span class="hint">Paste a tx hash to see decoded logs.</span>
+          </div>
+          <form id="tx-form" class="filters">
+            <input id="tx-hash" type="text" placeholder="0x..." />
+            <button type="submit">Decode</button>
+          </form>
+          <div id="tx-output" class="card muted">
+            Awaiting transaction hash.
+          </div>
+        </div>
+        <div>
+          <div class="panel-header">
+            <h2>API Playground</h2>
+            <span class="hint">Copy, click, and test the REST endpoints.</span>
+          </div>
+          <div class="playground">
+            <div class="playground-base">
+              Base URL: <span id="base-url" class="mono">—</span>
+            </div>
+            <div class="playground-buttons">
+              <button data-endpoint="/events?event=Transfer&limit=25">/events?event=Transfer</button>
+              <button data-endpoint="/contracts">/contracts</button>
+              <button data-endpoint="/status">/status</button>
+              <button data-endpoint="/metrics">/metrics</button>
+            </div>
+            <pre id="playground-output">Click an endpoint to preview response.</pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Derived Metrics</h2>
+          <span class="hint">Fast proof of activity and usage patterns.</span>
+        </div>
+        <div class="metrics">
+          <div class="metric-card">
+            <h3>Events per minute (last hour)</h3>
+            <div id="events-spark" class="sparkline"></div>
+          </div>
+          <div class="metric-card">
+            <h3>Top event types</h3>
+            <div id="top-events" class="bars"></div>
+          </div>
+          <div class="metric-card">
+            <h3>Most active contracts</h3>
+            <div id="top-contracts" class="bars"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>System Logs & Alerts</h2>
+          <span class="hint">Recent errors, retries, and warnings.</span>
+        </div>
+        <div id="logs" class="card muted">No recent errors.</div>
+      </section>
+    </main>
+
+    <div id="event-modal" class="modal hidden">
+      <div class="modal-content">
+        <button id="modal-close" class="modal-close">Close</button>
+        <h3>Event Details</h3>
+        <div id="modal-meta" class="modal-meta"></div>
+        <pre id="modal-body"></pre>
+      </div>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

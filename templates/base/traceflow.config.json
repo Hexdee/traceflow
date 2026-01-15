@@ -1,0 +1,7 @@
+{
+  "rpcUrl": "https://rpc.sepolia.mantle.xyz",
+  "chainId": 5003,
+  "startBlock": "latest",
+  "confirmations": 2,
+  "contracts": []
+}
